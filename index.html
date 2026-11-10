@@ -2,9 +2,9 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#211e1d">
-    <title>Tarefas Tabalhos Uninove"</title>
+    <title>Tarefas - Trabalhos Uninove</title>
     <link rel="stylesheet" href="style.css">
 </head>
     <body>
@@ -76,8 +76,7 @@
 								<select data-task-filter="status"><option value="">Todos</option><option value="todo">A fazer</option><option value="progress">Em andamento</option><option value="done">Concluída</option><option value="late">Atrasada</option></select>
 							</label>
 							<label class="form-field">Prioridade
-                </body>
-                <select data-task-filter="priority"><option value="">Todas</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select>
+								<select data-task-filter="priority"><option value="">Todas</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select>
 							</label>
 							<label class="form-field">Categoria
 								<select data-task-filter="category"><option value="">Todas</option></select>
@@ -92,30 +91,32 @@
 						<section class="task-column">
 							<header class="column-heading"><h2>A fazer</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
 							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true"></span> Adicionar tarefa</button>
+							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
 						</section>
 
 						<section class="task-column">
-							<header class="column-heading"><h2>Em andamento</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções"></button></header>
+							<header class="column-heading"><h2>Em andamento</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
 							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true"></span> Adicionar tarefa</button>
+							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
 						</section>
 
 						<section class="task-column">
-							<header class="column-heading"><h2>Concluídas</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções"></button></header>
+							<header class="column-heading"><h2>Concluídas</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
 							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true"></span> Adicionar tarefa</button>
+							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
 						</section>
 
 						<section class="task-column">
-							<header class="column-heading"><h2>Atrasadas</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções"></button></header>
+							<header class="column-heading"><h2>Atrasadas</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
 							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true"></span> Adicionar tarefa</button>
+							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
 						</section>
 					</div>
-                    <div class="list-view" aria-label="Lista de tarefas">
+				</div>
+
+				<div class="list-view" aria-label="Lista de tarefas">
 					<div class="table-scroll"><table>
-						<thead><tr><th>Tarefa</th><th>Responsável</th><th>Prioridade</th><th>Data de entrega</th><th>Status</th></tr></thead>
+						<thead><tr><th>Tarefa</th><th>Responsável</th><th>Prioridade</th><th>Data de entrega</th><th>Status</th><th class="col-actions">Ações</th></tr></thead>
 			<tbody></tbody>
 		</table></div>
 		<p class="table-footer">Mostrando 0 tarefas</p>
@@ -127,7 +128,7 @@
 		<form id="task-form" class="task-form">
 			<header class="dialog-header">
 				<h2 id="task-dialog-title"><span aria-hidden="true" data-dialog-icon></span> <span data-dialog-title>Nova tarefa</span></h2>
-				<button class="dialog-close" type="button" aria-label="Fechar" data-close-task-form></button>
+				<button class="dialog-close" type="button" aria-label="Fechar" data-close-task-form>×</button>
 			</header>
 			<div class="dialog-content">
 				<label class="form-field form-field-wide">Título da tarefa <span></span>
@@ -157,6 +158,21 @@
 				<button class="button button-primary" type="submit">Criar tarefa</button>
 			</footer>
 		</form>
+	</dialog>
+	<dialog class="task-dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+		<div class="task-form">
+			<header class="dialog-header">
+				<h2 id="confirm-dialog-title">Excluir tarefa?</h2>
+				<button class="dialog-close" type="button" aria-label="Fechar" data-cancel-delete>×</button>
+			</header>
+			<div class="confirm-body">
+				<p id="confirm-dialog-text">A tarefa <strong data-confirm-task-title></strong> será removida permanentemente. Essa ação não pode ser desfeita.</p>
+			</div>
+			<footer class="dialog-footer">
+				<button class="button button-secondary" type="button" data-cancel-delete autofocus>Cancelar</button>
+				<button class="button button-danger" type="button" data-confirm-delete>Excluir</button>
+			</footer>
+		</div>
 	</dialog>
 	<script src="script.js" defer></script>
 </body>

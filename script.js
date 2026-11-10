@@ -32,10 +32,10 @@ const oldAssigneeNames = {
 };
 const initialTasks = [
   { id: '5bc1fb8a-c715-4139-8b08-1e1ed12f7f25', title: 'Atividade aprendizado de maquina', description: '', assignee: 'Matheus Martins', category: 'Desenvolvimento', status: 'todo', dueDate: '2026-10-06', priority: 'high' },
-  { id: '125014e4-ba37-4395-a134-d7ee556e7b10', title: 'atividade banco de dados', description: '', assignee: 'Luanna dos Anjos', category: 'Desenvolvimento', status: 'todo', dueDate: '2006-10-07', priority: 'medium' },
-  { id: '913c1874-11b3-44f3-8331-2d92f251f458', title: 'front end', description: '', assignee: 'Jessica Scarlette', category: 'Design', status: 'todo', dueDate: '2006-10-10', priority: 'low' },
+  { id: '125014e4-ba37-4395-a134-d7ee556e7b10', title: 'atividade banco de dados', description: '', assignee: 'Luanna dos Anjos', category: 'Desenvolvimento', status: 'todo', dueDate: '2026-10-07', priority: 'medium' },
+  { id: '913c1874-11b3-44f3-8331-2d92f251f458', title: 'front end', description: '', assignee: 'Jessica Scarlette', category: 'Design', status: 'todo', dueDate: '2026-10-10', priority: 'low' },
   { id: '4c010b4c-f0af-4234-ba53-7967bb4c042b', title: 'trabalho de TI', description: '', assignee: 'Marcos Fernandes', category: 'Documentação', status: 'progress', dueDate: '2026-10-01', priority: 'high' },
-  { id: '73b2cb06-4965-429c-a867-9c8f66d99d9b', title: 'Pesquisa das maquinas', description: '', assignee: 'Luanna dos Anjos', category: 'Pesquisa', status: 'progress', dueDate: '2006-10-04', priority: 'medium' },
+  { id: '73b2cb06-4965-429c-a867-9c8f66d99d9b', title: 'Pesquisa das maquinas', description: '', assignee: 'Luanna dos Anjos', category: 'Pesquisa', status: 'progress', dueDate: '2026-10-04', priority: 'medium' },
   { id: 'fdadc015-3810-49f0-a22f-6936e750e969', title: 'pesquisa das fontes', description: '', assignee: 'Matheus Martins', category: 'Pesquisa', status: 'done', dueDate: '2026-09-30', priority: 'low' },
   { id: 'cfb35815-ff32-4421-bd18-991d4b7ff9cd', title: 'atividade design', description: '', assignee: 'Jessica Scarlette', category: 'Design', status: 'late', dueDate: '2026-09-28', priority: 'high' },
   { id: '2daa3717-2f02-45e1-977d-a74c1da6b4b7', title: 'desenvolver tela principal', description: '', assignee: 'Marcos Fernandes', category: 'Desenvolvimento', status: 'late', dueDate: '2026-09-29', priority: 'medium' }
@@ -53,6 +53,8 @@ const filterButton = document.querySelector('.filter-button');
 const filterPanel = document.querySelector('#filter-panel');
 const filterCount = document.querySelector('.filter-count');
 const filterFields = [...document.querySelectorAll('[data-task-filter]')];
+const confirmDialog = document.querySelector('#confirm-dialog');
+const confirmTitle = confirmDialog.querySelector('[data-confirm-task-title]');
 
 function populateFilterOptions(filterName, sourceSelect) {
   const filterSelect = document.querySelector(`[data-task-filter="${filterName}"]`);
@@ -73,10 +75,18 @@ function readSavedTasks() {
   }
 }
 
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    console.error('Não foi possível salvar as tarefas:', error);
+  }
+}
+
 let tasks = readSavedTasks();
 if (localStorage.getItem(INITIALIZED_KEY) !== 'true') {
   if (tasks.length === 0) tasks = initialTasks.map(task => ({ ...task }));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  saveTasks();
   localStorage.setItem(INITIALIZED_KEY, 'true');
 }
 let editingTaskId = null;
@@ -87,7 +97,7 @@ tasks = tasks.map(task => {
   migratedAssignees = true;
   return { ...task, assignee: newAssignee };
 });
-if (migratedAssignees) localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+if (migratedAssignees) saveTasks();
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -113,7 +123,7 @@ function taskCard(task) {
   const assigneeClass = assigneeClasses[task.assignee] || 'avatar-extra';
   return `<article class="task-card" tabindex="0" data-task-id="${escapeHtml(task.id)}">
     <div class="task-card-top"><span class="tag ${tagClass}">${escapeHtml(task.category)}</span><button class="more-button" type="button" aria-label="Opções da tarefa">···</button></div>
-    <div class="task-actions-menu" role="menu" hidden><button type="button" role="menuitem" data-edit-task>Editar tarefa</button></div>
+    <div class="task-actions-menu" role="menu" hidden><button type="button" role="menuitem" data-edit-task>Editar tarefa</button><button type="button" role="menuitem" class="menu-danger" data-delete-task>Excluir tarefa</button></div>
     <h3>${escapeHtml(task.title)}</h3>
     <div class="task-meta"><span>▧ &nbsp;${escapeHtml(formatDate(task.dueDate))}</span><span>☑ &nbsp;0/0</span></div>
     <div class="task-card-bottom"><span class="priority ${priorityClasses[task.priority]}"><i></i>${priorityLabels[task.priority]}</span><span class="avatar ${assigneeClass}" aria-label="Responsável: ${escapeHtml(task.assignee)}">${assigneeInitials[task.assignee] || '??'}</span></div>
@@ -128,6 +138,10 @@ function tableRow(task) {
     <td><span class="priority ${priorityClasses[task.priority]}"><i></i>${priorityLabels[task.priority]}</span></td>
     <td>${escapeHtml(formatDate(task.dueDate))}</td>
     <td><span class="status ${statusClasses[task.status]}">${statusLabels[task.status]}</span></td>
+    <td class="col-actions"><div class="row-actions">
+      <button class="row-action" type="button" data-edit-task aria-label="Editar tarefa: ${escapeHtml(task.title)}">Editar</button>
+      <button class="row-action row-action-danger" type="button" data-delete-task aria-label="Excluir tarefa: ${escapeHtml(task.title)}">Excluir</button>
+    </div></td>
   </tr>`;
 }
 
@@ -201,9 +215,44 @@ tableBody.addEventListener('change', event => {
   if (!task) return;
 
   task.status = event.target.checked ? 'done' : 'todo';
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  saveTasks();
   renderTasks();
 });
+
+let taskPendingDeletionId = null;
+
+function askToDeleteTask(taskId) {
+  const task = tasks.find(item => item.id === taskId);
+  if (!task) return;
+  taskPendingDeletionId = task.id;
+  confirmTitle.textContent = `“${task.title}”`;
+  confirmDialog.showModal();
+}
+
+function deleteTask(taskId) {
+  tasks = tasks.filter(item => item.id !== taskId);
+  saveTasks();
+  renderTasks();
+}
+
+confirmDialog.querySelector('[data-confirm-delete]').addEventListener('click', () => {
+  if (taskPendingDeletionId) deleteTask(taskPendingDeletionId);
+  confirmDialog.close();
+});
+
+confirmDialog.querySelectorAll('[data-cancel-delete]').forEach(button => {
+  button.addEventListener('click', () => confirmDialog.close());
+});
+
+confirmDialog.addEventListener('click', event => {
+  if (event.target === confirmDialog) confirmDialog.close();
+});
+
+confirmDialog.addEventListener('close', () => { taskPendingDeletionId = null; });
+
+function closeTaskMenus() {
+  boardView.querySelectorAll('.task-actions-menu').forEach(menu => { menu.hidden = true; });
+}
 
 function openDialog(task = null) {
   editingTaskId = task?.id || null;
@@ -238,6 +287,13 @@ boardView.addEventListener('click', event => {
     return;
   }
 
+  const deleteButton = event.target.closest('[data-delete-task]');
+  if (deleteButton) {
+    closeTaskMenus();
+    askToDeleteTask(deleteButton.closest('[data-task-id]').dataset.taskId);
+    return;
+  }
+
   const moreButton = event.target.closest('.task-card .more-button');
   if (moreButton) {
     const menu = moreButton.closest('.task-card').querySelector('.task-actions-menu');
@@ -251,6 +307,26 @@ boardView.addEventListener('click', event => {
   if (!event.target.closest('.task-actions-menu')) {
     boardView.querySelectorAll('.task-actions-menu').forEach(menu => { menu.hidden = true; });
   }
+});
+
+tableBody.addEventListener('click', event => {
+  const actionButton = event.target.closest('[data-edit-task], [data-delete-task]');
+  if (!actionButton) return;
+  const taskId = actionButton.closest('tr').dataset.taskId;
+  if (actionButton.matches('[data-delete-task]')) {
+    askToDeleteTask(taskId);
+    return;
+  }
+  const task = tasks.find(item => item.id === taskId);
+  if (task) openDialog(task);
+});
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.task-card .more-button, .task-actions-menu')) closeTaskMenus();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeTaskMenus();
 });
 
 document.querySelectorAll('[data-close-task-form]').forEach(button => {
@@ -290,7 +366,7 @@ form.addEventListener('submit', event => {
   } else {
     tasks.push({ id: crypto.randomUUID(), ...taskData });
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  saveTasks();
   renderTasks();
   closeDialog();
 });
