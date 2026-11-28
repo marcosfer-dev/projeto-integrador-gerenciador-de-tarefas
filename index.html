@@ -1,179 +1,325 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#211e1d">
-    <title>Tarefas - Trabalhos Uninove</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F6B66">
+  <title>Pauta · Projetos e tarefas</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Instrument+Serif&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
-    <body>
+<body>
   <div class="app-shell">
-		<aside class="sidebar" aria-label="Navegação principal">
-			<a class="brand" href="#inicio" aria-label="Tarefas, início">
-				<div class="brand-mark" aria-hidden="true">
-					<img src="img/logo 1.svg" alt="">
-				</div>
-				<span>Tarefas</span>
-				<div class="sidebar-toggle" aria-hidden="true">
-					<img src="img/sidebar.svg" alt="">
-				</div>
-			</a>
-			<nav class="primary-nav">
-				
-				<a class="nav-link nav-link-active" href="#projetos">
-					<img src="img/meus-projetos-icon 1.svg" alt="">Meus projetos
-				</a>
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#/projetos" aria-label="Pauta, ir para Meus projetos">
+        <img class="brand-logo" src="img/logo.svg" alt="" width="34" height="34">
+        <span class="brand-name">Pauta</span>
+      </a>
 
-			</nav>
-			<div class="sidebar-bottom">
-				<span class="sidebar-caption">ESPAÇO DE TRABALHO</span>
-				<a class="nav-link" href="#equipe"><span aria-hidden="true">♙</span> Minha equipe</a>
-				<a class="nav-link" href="#configuracoes"><span aria-hidden="true">⚙</span> Configurações</a>
-				<div class="profile">
-					<span class="avatar avatar-coral">MM</span>
-					<span class="profile-copy"><strong>Matheus Martins</strong><small>Estudante</small></span>
-					<span class="profile-menu" aria-hidden="true">···</span>
-				</div>
-			</div>
-		</aside>
+      <nav class="primary-nav" aria-label="Seções">
+        <a class="nav-link" href="#/projetos" data-nav-overview></a>
+      </nav>
 
-		<main class="main-content" id="inicio">
-			<header class="topbar">
-				<div class="breadcrumbs"><a href="#projetos">Meus projetos</a><span>/</span><strong>Trabalhos Uninove</strong></div>
-				<button class="button button-primary" type="button" data-open-task-form><img src="img/add.svg" alt=""> Adicionar tarefa</button>
-			</header>
+      <div class="sidebar-section">
+        <div class="sidebar-section-head">
+          <span class="sidebar-caption">Projetos</span>
+          <button class="icon-button" type="button" data-open-project-form aria-label="Criar novo projeto" title="Novo projeto"></button>
+        </div>
+        <ul class="project-nav" id="project-nav"></ul>
+      </div>
 
-			<section class="project-heading" aria-labelledby="project-title">
-				<div class="project-copy">
-					<p class="eyebrow">PROJETO</p>
-					<h1 id="project-title">Trabalhos Uninove</h1>
-					<p class="project-description"> Organização do grupo para entrega das atividades</p>
-				</div>
-				<div class="project-team" aria-label="Equipe com cinco membros">
-					<div class="avatar-stack" aria-hidden="true">
-						<span class="avatar avatar-coral">MM</span><span class="avatar avatar-blue">LA</span><span class="avatar avatar-green">JS</span><span class="avatar avatar-extra">+2</span>
-					</div>
-					<span>5 membros</span>
-				</div>
-			</section>
+      <div class="sidebar-bottom">
+        <div class="backup-actions">
+          <span class="sidebar-caption">Backup</span>
+          <button class="nav-link nav-button" type="button" data-export-backup></button>
+          <button class="nav-link nav-button" type="button" data-import-backup></button>
+          <input class="visually-hidden" type="file" id="backup-input" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+        </div>
+        <div class="profile" id="profile"></div>
+      </div>
+    </aside>
+    <div class="scrim" data-close-sidebar></div>
 
-			<section class="workspace" aria-label="Tarefas do projeto">
-				<div class="view-toolbar">
-					<div class="view-switch" role="tablist" aria-label="Visualização das tarefas">
-						<input class="view-input" type="radio" name="view" id="view-board" checked>
-						<label class="view-tab" for="view-board" role="tab"><span aria-hidden="true">▤</span> Quadro</label>
-						<input class="view-input" type="radio" name="view" id="view-list">
-						<label class="view-tab" for="view-list" role="tab"><span aria-hidden="true">☷</span> Lista</label>
-					</div>
-					<button class="filter-button" type="button" aria-expanded="false" aria-controls="filter-panel"><span aria-hidden="true">☷</span> Filtros <span class="filter-count" hidden>0</span></button>
-					<div class="filter-panel" id="filter-panel" role="group" aria-label="Filtros das tarefas" hidden>
-						<div class="filter-fields">
-							<label class="form-field">Responsável
-								<select data-task-filter="assignee"><option value="">Todos</option></select>
-							</label>
-							<label class="form-field">Status
-								<select data-task-filter="status"><option value="">Todos</option><option value="todo">A fazer</option><option value="progress">Em andamento</option><option value="done">Concluída</option><option value="late">Atrasada</option></select>
-							</label>
-							<label class="form-field">Prioridade
-								<select data-task-filter="priority"><option value="">Todas</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select>
-							</label>
-							<label class="form-field">Categoria
-								<select data-task-filter="category"><option value="">Todas</option></select>
-							</label>
-						</div>
-						<div class="filter-actions"><button class="filter-clear" type="button" data-clear-filters>Limpar filtros</button></div>
-					</div>
-				</div>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" type="button" data-toggle-sidebar aria-label="Mostrar ou ocultar a barra lateral" aria-controls="sidebar" aria-expanded="true"></button>
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Você está em"></nav>
+        <div class="topbar-actions">
+          <button class="button button-secondary" type="button" data-edit-current-project hidden></button>
+          <button class="button button-primary" type="button" data-open-task-form hidden></button>
+          <button class="button button-primary" type="button" data-open-project-form data-overview-action hidden></button>
+        </div>
+      </header>
 
-				<div class="board-view">
-					<div class="board-scroll">
-						<section class="task-column">
-							<header class="column-heading"><h2>A fazer</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
-							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
-						</section>
+      <!-- Visão geral: lista de projetos -->
+      <section class="view" id="view-overview" hidden>
+        <header class="page-heading">
+          <div class="page-heading-copy">
+            <h1>Meus projetos</h1>
+            <p class="lede" id="overview-summary"></p>
+          </div>
+        </header>
+        <div class="page-body">
+          <div class="project-grid" id="project-grid"></div>
+        </div>
+      </section>
 
-						<section class="task-column">
-							<header class="column-heading"><h2>Em andamento</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
-							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
-						</section>
+      <!-- Projeto aberto -->
+      <section class="view" id="view-project" hidden>
+        <header class="page-heading project-heading">
+          <div class="page-heading-copy project-copy">
+            <h1 id="project-title"></h1>
+            <p class="project-description" id="project-description"></p>
+            <div class="progress-line">
+              <div class="progress" role="progressbar" aria-label="Progresso do projeto" aria-valuemin="0" aria-valuemax="100"><span id="project-progress-bar"></span></div>
+              <span class="progress-text" id="project-progress-text"></span>
+            </div>
+          </div>
+          <div class="project-team">
+            <div class="avatar-stack" id="project-avatars" aria-hidden="true"></div>
+            <span id="project-team-text"></span>
+            <button class="text-button" type="button" data-edit-current-project>Gerenciar</button>
+          </div>
+        </header>
 
-						<section class="task-column">
-							<header class="column-heading"><h2>Concluídas</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
-							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
-						</section>
+        <section class="workspace" aria-label="Tarefas do projeto">
+          <div class="view-toolbar">
+            <div class="view-switch" role="tablist" aria-label="Visualização das tarefas">
+              <input class="view-input" type="radio" name="view" id="view-board" checked>
+              <label class="view-tab" for="view-board" role="tab" data-icon="board">Quadro</label>
+              <input class="view-input" type="radio" name="view" id="view-list">
+              <label class="view-tab" for="view-list" role="tab" data-icon="list">Lista</label>
+            </div>
+            <div class="toolbar-tools">
+              <label class="search-field">
+                <span class="search-icon" data-icon="search"></span>
+                <span class="visually-hidden">Buscar tarefas</span>
+                <input id="task-search" type="search" placeholder="Buscar tarefas" autocomplete="off">
+              </label>
+              <button class="toggle-button" type="button" id="my-tasks" aria-pressed="false" title="Mostrar só as tarefas atribuídas a você">Minhas tarefas</button>
+              <button class="filter-button" type="button" aria-expanded="false" aria-controls="filter-panel"><span data-icon="filter"></span> Filtros <span class="filter-count" hidden>0</span></button>
+            </div>
+            <div class="filter-panel" id="filter-panel" role="group" aria-label="Filtros das tarefas" hidden>
+              <div class="filter-fields">
+                <label class="form-field">Responsável
+                  <select data-task-filter="assignee"><option value="">Todos</option></select>
+                </label>
+                <label class="form-field">Status
+                  <select data-task-filter="status"><option value="">Todos</option><option value="todo">A fazer</option><option value="progress">Em andamento</option><option value="done">Concluída</option><option value="late">Atrasada</option></select>
+                </label>
+                <label class="form-field">Prioridade
+                  <select data-task-filter="priority"><option value="">Todas</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select>
+                </label>
+                <label class="form-field">Categoria
+                  <select data-task-filter="category"><option value="">Todas</option></select>
+                </label>
+              </div>
+              <div class="filter-actions"><button class="text-button" type="button" data-clear-filters>Limpar filtros</button></div>
+            </div>
+          </div>
 
-						<section class="task-column">
-							<header class="column-heading"><h2>Atrasadas</h2><span class="task-count">0</span><button class="more-button" type="button" aria-label="Mais opções">···</button></header>
-							<div class="task-list"></div>
-							<button class="add-card" type="button" data-open-task-form><span aria-hidden="true">＋</span> Adicionar tarefa</button>
-						</section>
-					</div>
-				</div>
+          <div class="empty-project" id="empty-project" hidden>
+            <strong>Este projeto ainda não tem tarefas</strong>
+            <p>Crie a primeira tarefa e anexe links ou arquivos que o grupo vai precisar.</p>
+            <button class="button button-primary" type="button" data-open-task-form></button>
+          </div>
 
-				<div class="list-view" aria-label="Lista de tarefas">
-					<div class="table-scroll"><table>
-						<thead><tr><th>Tarefa</th><th>Responsável</th><th>Prioridade</th><th>Data de entrega</th><th>Status</th><th class="col-actions">Ações</th></tr></thead>
-			<tbody></tbody>
-		</table></div>
-		<p class="table-footer">Mostrando 0 tarefas</p>
-				</div>
-			</section>
-		</main>
-	</div>
-	<dialog class="task-dialog" id="task-dialog" aria-labelledby="task-dialog-title">
-		<form id="task-form" class="task-form">
-			<header class="dialog-header">
-				<h2 id="task-dialog-title"><span aria-hidden="true" data-dialog-icon></span> <span data-dialog-title>Nova tarefa</span></h2>
-				<button class="dialog-close" type="button" aria-label="Fechar" data-close-task-form>×</button>
-			</header>
-			<div class="dialog-content">
-				<label class="form-field form-field-wide">Título da tarefa <span></span>
-					<input name="title" type="text" placeholder="Digite o título da tarefa..." maxlength="90" required autofocus>
-				</label>
-				<label class="form-field form-field-wide">Descrição <small>(opcional)</small>
-					<textarea name="description" rows="3" placeholder="Digite a descrição..."></textarea>
-				</label>
-				<label class="form-field">Responsável <span>*</span>
-					<select name="assignee" required><option value="">Selecionar responsável</option><option>Matheus Martins</option><option>Luanna dos Anjos</option><option>Jessica Scarlette</option><option>Marcos Fernandes</option><option>Murilo Azedo</option></select>
-				</label>
-				<label class="form-field">Categoria <span>*</span>
-					<select name="category" required><option value="">Selecionar categoria</option><option>Pesquisa</option><option>Design</option><option>Desenvolvimento</option><option>Documentação</option></select>
-				</label>
-				<label class="form-field">Status
-					<select name="status"><option value="todo">A fazer</option><option value="progress">Em andamento</option><option value="done">Concluída</option><option value="late">Atrasada</option></select>
-				</label>
-				<label class="form-field">Data de entrega
-					<input name="dueDate" type="date">
-				</label>
-				<label class="form-field">Prioridade
-					<select name="priority"><option value="medium">Média</option><option value="high">Alta</option><option value="low">Baixa</option></select>
-				</label>
-			</div>
-			<footer class="dialog-footer">
-				<button class="button button-secondary" type="button" data-close-task-form>Cancelar</button>
-				<button class="button button-primary" type="submit">Criar tarefa</button>
-			</footer>
-		</form>
-	</dialog>
-	<dialog class="task-dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
-		<div class="task-form">
-			<header class="dialog-header">
-				<h2 id="confirm-dialog-title">Excluir tarefa?</h2>
-				<button class="dialog-close" type="button" aria-label="Fechar" data-cancel-delete>×</button>
-			</header>
-			<div class="confirm-body">
-				<p id="confirm-dialog-text">A tarefa <strong data-confirm-task-title></strong> será removida permanentemente. Essa ação não pode ser desfeita.</p>
-			</div>
-			<footer class="dialog-footer">
-				<button class="button button-secondary" type="button" data-cancel-delete autofocus>Cancelar</button>
-				<button class="button button-danger" type="button" data-confirm-delete>Excluir</button>
-			</footer>
-		</div>
-	</dialog>
-	<script src="script.js" defer></script>
+          <div class="board-view">
+            <div class="board-scroll" id="board-scroll"></div>
+          </div>
+
+          <div class="list-view" aria-label="Lista de tarefas">
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Tarefa</th><th>Responsável</th><th>Categoria</th><th>Prioridade</th><th>Criada em</th><th>Término</th><th>Status</th><th class="col-actions">Ações</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="table-footer">Mostrando 0 tarefas</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Login -->
+  <div class="login-screen" id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+    <div class="login-card">
+      <div class="login-brand">
+        <img class="brand-logo" src="img/logo.svg" alt="" width="34" height="34">
+        <span class="brand-name">Pauta</span>
+      </div>
+      <h1 id="login-title">Entrar no Pauta</h1>
+      <p class="lede">Escolha o seu perfil ou crie um novo para começar.</p>
+
+      <div class="login-section" id="login-existing">
+        <span class="attach-label">Perfis neste navegador</span>
+        <ul class="profile-list" id="login-profiles"></ul>
+      </div>
+
+      <form class="login-section" id="login-form" novalidate>
+        <span class="attach-label" id="login-form-title">Novo perfil</span>
+        <label class="form-field">Nome completo <span>*</span>
+          <input name="name" type="text" maxlength="60" placeholder="Como você aparece nas tarefas" autocomplete="name" required>
+        </label>
+        <label class="form-field">E-mail <small>(opcional)</small>
+          <input name="email" type="email" maxlength="80" placeholder="voce@exemplo.com" autocomplete="email">
+        </label>
+        <p class="field-error" id="login-error" role="alert" hidden></p>
+        <button class="button button-primary login-submit" type="submit">Entrar</button>
+      </form>
+      <p class="login-note">Os perfis ficam salvos apenas neste navegador, sem senha. Use o mesmo nome dos membros do projeto para receber as tarefas.</p>
+    </div>
+  </div>
+
+  <!-- Criar / editar projeto -->
+  <dialog class="task-dialog project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+    <form id="project-form" class="task-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="project-dialog-title" data-project-dialog-title>Novo projeto</h2>
+        <button class="dialog-close" type="button" aria-label="Fechar" data-close-dialog></button>
+      </header>
+      <div class="dialog-content single-column">
+        <label class="form-field">Nome do projeto <span>*</span>
+          <input name="name" type="text" maxlength="60" placeholder="Ex.: Projeto integrador" required>
+        </label>
+        <label class="form-field">Descrição <small>(opcional)</small>
+          <textarea name="description" rows="3" maxlength="240" placeholder="Para que serve este projeto?"></textarea>
+        </label>
+        <fieldset class="form-field fieldset-plain">
+          <legend>Cor</legend>
+          <div class="swatches" id="project-swatches"></div>
+        </fieldset>
+        <div class="form-field">
+          <label for="member-input">Membros <small>(quem pode receber tarefas)</small></label>
+          <div class="member-adder">
+            <input id="member-input" type="text" maxlength="40" placeholder="Nome do membro" autocomplete="off">
+            <button class="button button-secondary" type="button" id="add-member">Adicionar</button>
+          </div>
+          <ul class="chip-list" id="member-chips" aria-label="Membros do projeto"></ul>
+        </div>
+      </div>
+      <footer class="dialog-footer">
+        <button class="button button-danger-ghost" type="button" data-delete-project-from-dialog hidden>Excluir projeto</button>
+        <span class="spacer"></span>
+        <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+        <button class="button button-primary" type="submit" data-project-submit>Criar projeto</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Criar / editar tarefa -->
+  <dialog class="task-dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form" class="task-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="task-dialog-title" data-dialog-title>Nova tarefa</h2>
+        <button class="dialog-close" type="button" aria-label="Fechar" data-close-dialog></button>
+      </header>
+      <div class="dialog-content">
+        <label class="form-field form-field-wide">Título da tarefa <span>*</span>
+          <input name="title" type="text" placeholder="Digite o título da tarefa..." maxlength="90" required>
+        </label>
+        <label class="form-field form-field-wide">Descrição <small>(opcional)</small>
+          <textarea name="description" rows="3" placeholder="Digite a descrição..."></textarea>
+        </label>
+        <label class="form-field">Responsável <span data-assignee-required>*</span>
+          <select name="assignee"></select>
+        </label>
+        <label class="form-field">Categoria <span>*</span>
+          <input name="category" type="text" list="category-options" maxlength="30" placeholder="Escolha ou digite" required autocomplete="off">
+          <datalist id="category-options"></datalist>
+        </label>
+        <label class="form-field">Status
+          <select name="status"><option value="todo">A fazer</option><option value="progress">Em andamento</option><option value="done">Concluída</option><option value="late">Atrasada</option></select>
+        </label>
+        <label class="form-field">Prioridade
+          <select name="priority"><option value="medium">Média</option><option value="high">Alta</option><option value="low">Baixa</option></select>
+        </label>
+        <label class="form-field">Data de criação
+          <input name="createdAt" type="date">
+        </label>
+        <label class="form-field">Data de término
+          <input name="dueDate" type="date">
+        </label>
+        <p class="field-error form-field-wide" id="date-error" role="alert" hidden></p>
+
+        <fieldset class="form-field-wide attachments" id="checklist-field">
+          <legend>Checklist <small>(opcional)</small></legend>
+          <div class="member-adder">
+            <input id="check-input" type="text" maxlength="100" placeholder="Novo item, por exemplo: revisar referências" aria-label="Novo item do checklist" autocomplete="off">
+            <button class="button button-secondary" type="button" id="add-check">Adicionar</button>
+          </div>
+          <ul class="check-list" id="draft-checks"></ul>
+        </fieldset>
+
+        <fieldset class="form-field-wide attachments" id="attachments">
+          <legend>Anexos</legend>
+          <div class="attach-block">
+            <span class="attach-label">Links</span>
+            <div class="link-adder">
+              <input id="link-title" type="text" maxlength="60" placeholder="Nome do link (opcional)" aria-label="Nome do link">
+              <input id="link-url" type="text" inputmode="url" placeholder="https://..." aria-label="Endereço do link" autocomplete="off">
+              <button class="button button-secondary" type="button" id="add-link">Adicionar</button>
+            </div>
+            <p class="field-error" id="link-error" role="alert" hidden></p>
+            <ul class="attachment-list" id="draft-links"></ul>
+          </div>
+          <div class="attach-block">
+            <span class="attach-label">Arquivos</span>
+            <label class="dropzone" id="dropzone">
+              <input class="visually-hidden" type="file" id="file-input" multiple>
+              <span class="dropzone-title"></span>
+              <small>ou arraste até aqui · até 25 MB por arquivo · ficam salvos neste navegador</small>
+            </label>
+            <p class="field-error" id="file-error" role="alert" hidden></p>
+            <ul class="attachment-list" id="draft-files"></ul>
+          </div>
+        </fieldset>
+      </div>
+      <footer class="dialog-footer">
+        <span class="spacer"></span>
+        <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+        <button class="button button-primary" type="submit" data-task-submit>Criar tarefa</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Detalhes da tarefa -->
+  <dialog class="task-dialog detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="task-form">
+      <header class="dialog-header">
+        <h2 id="detail-title">Detalhes da tarefa</h2>
+        <button class="dialog-close" type="button" aria-label="Fechar" data-close-dialog></button>
+      </header>
+      <div class="detail-body" id="detail-body"></div>
+      <footer class="dialog-footer">
+        <button class="button button-danger-ghost" type="button" data-detail-delete>Excluir</button>
+        <span class="spacer"></span>
+        <button class="button button-secondary" type="button" data-detail-attach>Adicionar anexo</button>
+        <button class="button button-primary" type="button" data-detail-edit>Editar tarefa</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Confirmação -->
+  <dialog class="task-dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+    <form method="dialog" class="task-form">
+      <header class="dialog-header">
+        <h2 id="confirm-dialog-title">Excluir?</h2>
+        <button class="dialog-close" type="submit" value="cancel" aria-label="Fechar" formnovalidate></button>
+      </header>
+      <div class="confirm-body"><p id="confirm-dialog-text"></p></div>
+      <footer class="dialog-footer">
+        <button class="button button-secondary" type="submit" value="cancel" autofocus>Cancelar</button>
+        <button class="button button-danger" type="submit" value="confirm" id="confirm-ok">Excluir</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="script.js" defer></script>
 </body>
 </html>
